@@ -837,3 +837,124 @@ function moveTooltip(event) {
 function hideTooltip() {
   tooltip.style("opacity", 0);
 }
+// landingButtons.js — improved version (safe; put near end of body or inside DOMContentLoaded)
+(function() {
+  // -------------------------
+  // Config: change these if your IDs differ
+  // -------------------------
+  const btnInFavorId = 'btn-infavor';
+  const btnAgainstId = 'btn-against';
+  const targetInFavorSelector = '#race-gender-viz'; // bar chart container (in-favor)
+  const targetAgainstSelector = '#hex-map';         // honeycomb/hex map container (against)
+  // -------------------------
+
+  // Wait for DOM if this file may run earlier
+  function onReady(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  }
+
+  onReady(() => {
+    const btnInFavor = document.getElementById(btnInFavorId);
+    const btnAgainst = document.getElementById(btnAgainstId);
+    const targetInFavor = document.querySelector(targetInFavorSelector);
+    const targetAgainst = document.querySelector(targetAgainstSelector);
+
+    // Helper: smooth-scroll element to vertical center of viewport
+    function smoothCenterScroll(el, updateHash = true) {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const elTop = window.scrollY + rect.top;
+      const elHeight = rect.height;
+      // Aim to center the element in the viewport (if it's taller than viewport, align top)
+      const top = (elHeight < window.innerHeight)
+        ? Math.round(elTop - (window.innerHeight - elHeight) / 2)
+        : elTop - 40; // small offset if taller than viewport
+
+      window.scrollTo({ top, behavior: 'smooth' });
+
+      if (updateHash && el.id) {
+        history.replaceState(null, '', '#' + el.id);
+      }
+    }
+
+    // Button attach with accessibility + keyboard + ripple animation
+    function attachButton(btn, target) {
+      if (!btn) return;
+      // If already a <button>, these ARIA attributes are not strictly necessary,
+      // but they are harmless. If using <a>, this helps accessibility.
+      const isNativeButton = btn.tagName.toLowerCase() === 'button';
+
+      if (!isNativeButton) {
+        btn.setAttribute('role', 'button');
+      }
+      btn.setAttribute('tabindex', '0');
+      btn.setAttribute('aria-controls', target && target.id ? target.id : '');
+      btn.setAttribute('aria-label', btn.textContent.trim());
+
+      // ensure ripple CSS exists in your stylesheet for .ripple
+      function playRipple() {
+        btn.classList.remove('ripple');
+        // force reflow to restart animation
+        // eslint-disable-next-line no-unused-expressions
+        void btn.offsetWidth;
+        btn.classList.add('ripple');
+      }
+
+      btn.addEventListener('click', (e) => {
+        playRipple();
+        smoothCenterScroll(target, true);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          btn.click();
+        }
+      });
+
+      // remove ripple class when animation or transition ends
+      btn.addEventListener('animationend', () => btn.classList.remove('ripple'));
+      btn.addEventListener('transitionend', () => btn.classList.remove('ripple'));
+    }
+
+    attachButton(btnInFavor, targetInFavor);
+    attachButton(btnAgainst, targetAgainst);
+
+    // IntersectionObserver – highlight active button when its section is in focus.
+    // Keep only valid pairs (both btn+target must exist)
+    const pairs = [
+      { el: targetInFavor, btn: btnInFavor },
+      { el: targetAgainst, btn: btnAgainst }
+    ].filter(p => p.el && p.btn);
+
+    if (pairs.length && 'IntersectionObserver' in window) {
+      const ioOptions = {
+        root: null,
+        // trigger when roughly the middle of the section crosses center-ish of viewport
+        rootMargin: '-35% 0px -35% 0px',
+        threshold: 0.25
+      };
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const pair = pairs.find(p => p.el === entry.target);
+          if (!pair) return;
+          if (entry.isIntersecting) {
+            pair.btn.classList.add('is-active');
+            pair.btn.setAttribute('aria-pressed', 'true');
+          } else {
+            pair.btn.classList.remove('is-active');
+            pair.btn.setAttribute('aria-pressed', 'false');
+          }
+        });
+      }, ioOptions);
+
+      pairs.forEach(p => io.observe(p.el));
+    }
+
+  }); // end onReady
+})();

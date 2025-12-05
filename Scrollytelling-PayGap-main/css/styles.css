@@ -1141,3 +1141,174 @@ body {
   font-size:12px;
   opacity:0
 }
+
+/* -------- Hero visual refresh (append to styles.css) -------- */
+
+/* Use your existing font stack but prefer Inter/Roboto */
+:root{
+  --hero-bg-1: #060609; /* near black */
+  --hero-bg-2: #0f1724; /* deep indigo-black */
+  --accent: #10b981;     /* retain accent used elsewhere if desired */
+  --muted: rgba(255,255,255,0.72);
+}
+
+/* Animated gradient: subtle movement across the hero */
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--hero-bg-1) 0%, var(--hero-bg-2) 100%);
+}
+
+/* animated overlay layer for depth */
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(800px 400px at 10% 20%, rgba(18,24,40,0.55), transparent 15%),
+    radial-gradient(1000px 500px at 90% 80%, rgba(31,41,55,0.45), transparent 12%),
+    linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.25));
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: heroOverlayMove 16s linear infinite;
+  mix-blend-mode: normal;
+}
+
+/* slow subtle movement so it feels alive but not distracting */
+@keyframes heroOverlayMove {
+  0%   { transform: translate3d(0,0,0) scale(1); opacity: 1; }
+  50%  { transform: translate3d(-2%,1.2%,0) scale(1.02); opacity: .98; }
+  100% { transform: translate3d(0,0,0) scale(1); opacity: 1; }
+}
+
+/* Ensure content sits above overlay */
+.hero-content {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  padding: 110px 24px 100px;
+  text-align: center;
+  font-family: "Inter", "Roboto", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial;
+}
+
+/* Title adjustments: larger, tighter, crisp */
+.hero-title {
+  font-size: clamp(2.6rem, 6.8vw, 5.0rem); /* responsive */
+  line-height: 1.02;
+  margin: 0 0 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 6px 30px rgba(2,6,23,0.35); /* soft glow for legibility */
+}
+
+/* Paragraph / copy */
+.hero-copy {
+  max-width: 920px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+/* Team heading and list */
+.team-heading {
+  margin-top: 22px;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: #fff;
+  font-size: .98rem;
+}
+
+.team-list {
+  color: rgba(255,255,255,0.82);
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+  margin: 0 0 12px;
+}
+
+/* subtle underline on hover for each name when using mouse */
+.team-list a { color: inherit; text-decoration: none; }
+.team-list a:hover { text-decoration: underline; }
+
+
+/* Responsive tweaks */
+@media (max-width: 760px) {
+  .hero-content { padding: 80px 18px 80px; }
+  .hero-title { font-size: clamp(2.2rem, 9.5vw, 3.6rem); }
+  .hero-copy { font-size: 1rem; line-height: 1.6; }
+  .team-list { display:block; line-height:1.9; }
+}
+
+/* ===== Story buttons (landing) ===== */
+.story-buttons-landing {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* button base */
+.story-btn-landing {
+  padding: 14px 34px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: none;
+  box-shadow: 0 6px 18px rgba(10, 20, 40, 0.35);
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* muted style for second button */
+.story-btn-landing.muted {
+  background: linear-gradient(135deg,#2b3138,#111419);
+  color: #e6eef8;
+  box-shadow: 0 6px 18px rgba(6, 10, 12, 0.45);
+}
+
+/* hover/lift */
+.story-btn-landing:hover { transform: translateY(-4px); }
+
+/* active state used by JS when its target is visible */
+.story-btn-landing.is-active {
+  outline: 3px solid rgba(59,130,246,0.18);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 10px 30px rgba(20,40,90,0.45);
+}
+
+/* focus for keyboard users */
+.story-btn-landing:focus {
+  outline: 3px solid rgba(99,102,241,0.22);
+  outline-offset: 4px;
+}
+
+/* mini ripple upon mousedown (visual only) */
+.story-btn-landing::after{
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  transform: translate(-50%,-50%);
+  transition: width .3s ease, height .3s ease, opacity .35s ease;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+}
+.story-btn-landing.ripple::after {
+  width: 300px;
+  height: 300px;
+  opacity: 1;
+}
